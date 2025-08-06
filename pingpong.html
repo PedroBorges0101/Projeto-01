@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Ping Pong Simples</title>
+  <style>
+    /* Remove margens padrão e centraliza o canvas */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Estilo da área do jogo */
+    canvas {
+      background: black;
+      display: block;
+      margin: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Área onde o jogo será desenhado -->
+  <canvas id="game" width="800" height="400"></canvas>
+
+  <script>
+    // Referência ao canvas e contexto 2D para desenho
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    // Tamanho das raquetes e da bola
+    const paddleWidth = 10;
+    const paddleHeight = 80;
+    const ballSize = 10;
+
+    // Posição inicial das raquetes (centralizadas)
+    let leftY = canvas.height / 2 - paddleHeight / 2;
+    let rightY = canvas.height / 2 - paddleHeight / 2;
+
+    // Posição inicial da bola
+    let ballX = canvas.width / 2;
+    let ballY = canvas.height / 2;
+
+    // Velocidade da bola nos eixos X e Y
+    let ballSpeedX = 4;
+    let ballSpeedY = 2;
+
+    // Placar dos jogadores
+    let scoreLeft = 0;
+    let scoreRight = 0;
+
+    // 🧠 Controles de teclado (agora fora do update)
+    document.onkeydown = function(e) {
+      if (e.key === "w") leftY -= 15;        // Jogador da esquerda sobe
+      if (e.key === "s") leftY += 15;        // Jogador da esquerda desce
+      if (e.key === "ArrowUp") rightY -= 15; // Jogador da direita sobe
+      if (e.key === "ArrowDown") rightY += 15; // Jogador da direita desce
+    };
+
+    // 🧱 Desenha os elementos na tela
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height); // Limpa tela
+
+      // Linha do meio
+      ctx.fillStyle = "white";
+      ctx.fillRect(canvas.width / 2 - 1, 0, 2, canvas.height);
+
+      // Raquetes
+      ctx.fillRect(0, leftY, paddleWidth, paddleHeight); // Esquerda
+      ctx.fillRect(canvas.width - paddleWidth, rightY, paddleWidth, paddleHeight); // Direita
+
+      // Bola
+      ctx.beginPath();
+      ctx.arc(ballX, ballY, ballSize, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Placar
+      ctx.font = "30px Arial";
+      ctx.fillText(scoreLeft, canvas.width / 4, 30);
+      ctx.fillText(scoreRight, 3 * canvas.width / 4, 30);
+    }
+
+    // 🔁 Atualiza posições e lógica do jogo
+    function update() {
+      ballX += ballSpeedX;
+      ballY += ballSpeedY;
+
+      // Rebater no topo ou fundo
+      if (ballY < ballSize || ballY > canvas.height - ballSize) {
+        ballSpeedY *= -1;
+      }
+
+      // Colisão com raquete esquerda
+      if (
+        ballX < paddleWidth &&
+        ballY > leftY &&
+        ballY < leftY + paddleHeight
+      ) {
+        ballSpeedX *= -1;
+      }
+
+      // Colisão com raquete direita
+      if (
+        ballX > canvas.width - paddleWidth &&
+        ballY > rightY &&
+        ballY < rightY + paddleHeight
+      ) {
+        ballSpeedX *= -1;
+      }
+
+      // Bola saiu para esquerda — ponto para a direita
+      if (ballX < 0) {
+        scoreRight++;
+        resetBall();
+      }
+
+      // Bola saiu para a direita — ponto para a esquerda
+      if (ballX > canvas.width) {
+        scoreLeft++;
+        resetBall();
+      }
+    }
+
+    // 🎯 Reinicia a bola no centro do campo
+    function resetBall() {
+      ballX = canvas.width / 2;
+      ballY = canvas.height / 2;
+      ballSpeedX *= -1; // Muda direção da bola
+    }
+
+    // 🚀 Loop principal do jogo
+    function loop() {
+      update();   // Atualiza a lógica
+      draw();     // Desenha tudo
+      requestAnimationFrame(loop); // Chama o próximo quadro (animação)
+    }
+
+    // ▶️ Inicia o jogo
+    loop();
+  </script>
+
+</body>
+</html>
